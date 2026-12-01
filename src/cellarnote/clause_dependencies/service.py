@@ -3,7 +3,8 @@ from dataclasses import replace
 import math
 
 from ..model import ContractError, mapping
-from .clause_dependencies_rules import check, settings
+from ..tenant_access.service import validate as validate_guard
+from .clause_dependencies_rules import DependencyState, check, settings
 
 
 def validate(body):
@@ -12,10 +13,11 @@ def validate(body):
 
 def assess(snapshot, request, entries, route):
     limits = validate(snapshot.policy)
+    graph = DependencyState.for_snapshot(snapshot, validate_guard(snapshot.policy))
     accepted, reasons = [], Counter()
     for prior in entries:
         try:
-            verdict = check(prior.row, request, limits, route)
+            verdict = check(prior.row, request, limits, route, graph)
         except ContractError:
             reasons['INVALID_OPERATION_FIELDS'] += 1
             continue

@@ -106,7 +106,8 @@ class Catalog:
             for (event,) in stream.execute("SELECT detail FROM stream WHERE kind='hold' ORDER BY offset"):
                 row = json.loads(event)
                 quarantine[row.pop('key')] = row
-        return Snapshot(epoch, version, parent, digest, body['search'], body['rules'], quarantine, body['source'])
+        return Snapshot(epoch, version, parent, digest, body['search'], body['rules'], quarantine,
+                        body['source'], body.get('stamp', {}))
 
     def promote(self, body):
         change = parse_changes(mapping(body,'change set'))

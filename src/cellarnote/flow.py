@@ -33,7 +33,9 @@ def produce(snapshot, ask, journal):
     window = epoch_horizon(view,ask.at)
     traffic = journal.observations(view.epoch,window['first_observation'],window['before'])
     lane, scorecard, descriptions = distribution(view,ask,results,traffic)
-    plan, gates = assess(view,ask,scorecard,lane)
+    # 依赖追查需要完整激活快照中的底条实际状态（停办/过期/受限），
+    # 候选本身仍来自召回前可见的 view。
+    plan, gates = assess(snapshot,ask,scorecard,lane)
     reasons = dict(Counter(excluded)+Counter(gates))
     output = choose_with_metrics(view,ask,lane,plan)
     output['route'] = lane.lane

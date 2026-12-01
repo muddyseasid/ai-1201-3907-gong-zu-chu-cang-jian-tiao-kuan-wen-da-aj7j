@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping
 
 from ..model import ContractError, identifier, integer, mapping, record, sequence
@@ -14,6 +14,8 @@ class Snapshot:
     policy: Mapping
     holds: Mapping
     rows: Mapping
+    # 每个业务键最近一次修订号；删除键保留墓碑戳，可区分“从未登记”与“已停办删除”。
+    stamps: Mapping = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
